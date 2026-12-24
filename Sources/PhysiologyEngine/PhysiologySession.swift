@@ -6,14 +6,24 @@ import SwiftData
 @MainActor public final class PhysiologySession {
     public enum Storage: Sendable { case memory; case directory(URL) }
     private let container: ModelContainer
+    private let readingLimits: PhysiologyReadingLimits
     private var busy = false
+    // Internal scheduling seam for deterministic cancellation/rollback tests.
+    // Nil in normal use; called by the coordinator after a tick, before commit.
+    var afterCatchUpTick: (() -> Void)?
     static var schema: Schema { Schema([PhysiologicalSample.self, BaselineSegment.self,
         RiskEngineState.self, RiskEngineEvaluation.self, RiskSnapshot.self, SleepData.self, SleepHistoryRepair.self]) }
 
     /// startingAt controls the first tick of a NEW store only. Existing stores
     /// always resume their committed checkpoint and ignore this seed.
-    public init(storage: Storage = .memory, startingAt: Date? = nil) throws {
+    public init(storage: Storage = .memory, startingAt: Date? = nil,
+                readingLimits: PhysiologyReadingLimits = .standard) throws {
         if let startingAt, !startingAt.timeIntervalSince1970.isFinite { throw PhysiologyError.invalidRange }
+        guard readingLimits.maximumHeartRate.isFinite, readingLimits.maximumHeartRate > 0,
+              readingLimits.maximumHRVSDNN.isFinite, readingLimits.maximumHRVSDNN > 0 else {
+            throw PhysiologyError.invalidRange
+        }
+        self.readingLimits = readingLimits
         let schema = Self.schema
         let configuration: ModelConfiguration
         switch storage {
@@ -44,8 +54,8 @@ import SwiftData
         guard readings.allSatisfy({ r in
             r.timestamp.timeIntervalSince1970.isFinite && r.availableAt.timeIntervalSince1970.isFinite &&
             r.availableAt >= r.timestamp && (r.heartRate != nil || r.hrvSDNN != nil) &&
-            (r.heartRate.map { $0.isFinite && $0 > 0 } ?? true) &&
-            (r.hrvSDNN.map { $0.isFinite && $0 > 0 } ?? true)
+            (r.heartRate.map { $0.isFinite && $0 > 0 && $0 <= readingLimits.maximumHeartRate } ?? true) &&
+            (r.hrvSDNN.map { $0.isFinite && $0 > 0 && $0 <= readingLimits.maximumHRVSDNN } ?? true)
         }) else { throw PhysiologyError.invalidReading }
         let model = ModelContext(container); model.autosaveEnabled = false
         do {
@@ -64,7 +74,8 @@ import SwiftData
     public func advance(to date: Date, context input: PhysiologyContext = .init(),
                         budgetSeconds: Double = 20, maxTicks: Int = 2880, chunkSize: Int = 256) async throws -> PhysiologyProgress {
         guard !busy else { throw PhysiologyError.busy }
-        guard date.timeIntervalSince1970.isFinite, budgetSeconds.isFinite, budgetSeconds > 0,
+        try Task.checkCancellation()
+        guard date.timeIntervalSince1970.isFinite, budgetSeconds.isFinite, budgetSeconds > 0.25,
               maxTicks > 0, chunkSize > 0 else { throw PhysiologyError.invalidRange }
         try Self.validate(input, through: date)
         busy = true; defer { busy = false }
@@ -103,7 +114,9 @@ import SwiftData
         history.signals = DaySignalHistory(.init(rest: input.restingHeartRate.map(signal), breathing: input.respiratoryRate.map(signal), sleep: sleep), since: since, through: date)
         // Same daily, completed-day baseline refresh as the app. No seeded minima.
         try BaselineEngine(modelContext: model).refresh(at: date, history: history)
+        try Task.checkCancellation()
         let coordinator = CatchUpCoordinator(container: container, activity: { history.state(at: $0) })
+        coordinator.afterTick = afterCatchUpTick
         coordinator.asleepHistory = history.asleep
         coordinator.sleepUnavailableReason = history.sleepUnavailableReason
         coordinator.sleepUnavailablePeriods = history.sleepUnavailablePeriods
@@ -120,6 +133,8 @@ import SwiftData
                          availableAt: event.availableAt, windowHours: hours, deletedAt: event.deletedAt)
         }
         let result = try await coordinator.resume(at: date, budgetSeconds: budgetSeconds, maxTicks: maxTicks, chunkSize: chunkSize)
+        try Task.checkCancellation()
+        guard result.completed || result.ticks > 0 else { throw PhysiologyError.insufficientBudget }
         return .init(ticks: result.ticks, completed: result.completed, cursor: result.cursor, droppedBefore: result.droppedBefore)
     }
 

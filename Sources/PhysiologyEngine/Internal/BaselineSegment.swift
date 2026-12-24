@@ -1,6 +1,6 @@
 //
 //  BaselineSegment.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Stores computed physiological baselines for a specific time-of-day and activity segment.
 //  Used for personalized baseline modeling (Milestone 2).

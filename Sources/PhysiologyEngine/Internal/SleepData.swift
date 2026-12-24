@@ -1,6 +1,6 @@
 //
 //  SleepData.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  SwiftData model for persisted sleep data to avoid redundant HealthKit fetches.
 //  Stores last night's sleep once per day.

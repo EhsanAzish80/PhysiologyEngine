@@ -4,7 +4,8 @@ import SwiftData
 
 @MainActor final class SessionTests: XCTestCase {
     // Entirely synthetic fixtures. No participant exports or public cohort data.
-    let midnight = Date(timeIntervalSince1970: 1_736_812_800)
+    // Fixture hours must use the same local calendar as the frozen engine.
+    var midnight: Date { Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_736_812_800)) }
     var start: Date { midnight.addingTimeInterval(9 * 3600) }
     var end: Date { start.addingTimeInterval(3600) }
     func fixture(rise: Double = 20, gap: Bool = false) -> [PhysiologyReading] {
@@ -145,6 +146,119 @@ import SwiftData
         do { _ = try await session.advance(to: start.addingTimeInterval(-60)); XCTFail("Backwards advance accepted") }
         catch { XCTAssertEqual(error as? PhysiologyError, .invalidRange) }
         XCTAssertThrowsError(try session.assessments(from: .init(timeIntervalSince1970: -.infinity), through: end))
+    }
+
+    func testReservedBudgetsAreRejected() async throws {
+        let session = try PhysiologySession(startingAt: start)
+        for budget in [0, 0.1, 0.25, -1, .nan, .infinity] {
+            do { _ = try await session.advance(to: end, budgetSeconds: budget); XCTFail("Non-progressing budget accepted") }
+            catch { XCTAssertEqual(error as? PhysiologyError, .invalidRange) }
+        }
+    }
+
+    func testCancellationThrowsAndSessionRemainsUsable() async throws {
+        let session = try PhysiologySession(startingAt: start)
+        try session.ingest(fixture())
+        let cancelled = Task { @MainActor in
+            try await session.advance(to: end, context: context(), chunkSize: 1)
+        }
+        cancelled.cancel()
+        do { _ = try await cancelled.value; XCTFail("Cancellation returned a retryable progress result") }
+        catch { XCTAssertTrue(error is CancellationError) }
+        try await run(session, at: end, context: context())
+        XCTAssertFalse(try session.assessments(from: start, through: end).isEmpty)
+    }
+
+    @MainActor private final class CancellationRun {
+        var session: PhysiologySession?
+        var task: Task<PhysiologyProgress, Error>?
+        var ticks = 0
+        init(session: PhysiologySession) { self.session = session }
+    }
+
+    func testMidRunCancellationKeepsCommittedChunksAndRollsBackPartialChunk() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let active = CancellationRun(session: try .init(storage: .directory(directory), startingAt: start))
+        try active.session!.ingest(fixture())
+        active.session!.afterCatchUpTick = {
+            active.ticks += 1
+            // Two 17-tick chunks have committed. Cancel inside the third.
+            if active.ticks == 37 { active.task!.cancel() }
+        }
+        active.task = Task { @MainActor in
+            try await active.session!.advance(to: end, context: context(), budgetSeconds: 120, chunkSize: 17)
+        }
+        do { _ = try await active.task!.value; XCTFail("Mid-run cancellation returned progress instead of throwing") }
+        catch { XCTAssertTrue(error is CancellationError) }
+        XCTAssertEqual(active.ticks, 37)
+        active.session!.afterCatchUpTick = nil
+        let committedThrough = start.addingTimeInterval(33 * 30)
+        let prefix = try active.session!.assessments(from: start, through: end)
+        let tracePrefix = try active.session!.decisionTraces(from: start, through: end)
+        XCTAssertFalse(prefix.isEmpty)
+        XCTAssertTrue(prefix.allSatisfy { $0.timestamp <= committedThrough })
+        XCTAssertTrue(tracePrefix.allSatisfy { $0.timestamp <= committedThrough })
+        active.task = nil
+        active.session = nil
+
+        // Reopen the actual store. Advancing to the committed cursor must be a
+        // zero-tick no-op; this proves durability, not merely in-memory state.
+        let reopened = try PhysiologySession(storage: .directory(directory), startingAt: end)
+        var atCheckpoint = context(); atCheckpoint.observedAt = committedThrough
+        let checkpoint = try await reopened.advance(to: committedThrough, context: atCheckpoint, budgetSeconds: 120)
+        XCTAssertTrue(checkpoint.completed)
+        XCTAssertEqual(checkpoint.ticks, 0)
+        XCTAssertEqual(checkpoint.cursor, committedThrough)
+        XCTAssertEqual(try reopened.assessments(from: start, through: end), prefix)
+        XCTAssertEqual(try reopened.decisionTraces(from: start, through: end), tracePrefix)
+        let resumed = try await reopened.advance(to: end, context: context(), budgetSeconds: 120, chunkSize: 17)
+        XCTAssertTrue(resumed.completed)
+        XCTAssertEqual(resumed.ticks, 87)
+        let actual = try reopened.assessments(from: start, through: end)
+        let traces = try reopened.decisionTraces(from: start, through: end)
+        XCTAssertEqual(actual.count, Set(actual.map(\.timestamp)).count)
+        XCTAssertEqual(traces.count, Set(traces.map(\.timestamp)).count)
+        XCTAssertEqual(try reopened.assessments(from: start, through: committedThrough), prefix)
+
+        let uninterrupted = try PhysiologySession(startingAt: start)
+        try uninterrupted.ingest(fixture())
+        try await run(uninterrupted, at: end, context: context())
+        XCTAssertEqual(actual, try uninterrupted.assessments(from: start, through: end))
+        let expectedTraces = try uninterrupted.decisionTraces(from: start, through: end)
+        XCTAssertEqual(traces.map(\.timestamp), expectedTraces.map(\.timestamp))
+        XCTAssertEqual(traces.map(\.publishedState), expectedTraces.map(\.publishedState))
+        XCTAssertEqual(traces.map { $0.score.bitPattern }, expectedTraces.map { $0.score.bitPattern })
+    }
+
+    func testReadingLimitsRejectOutliersBeforeAnyBatchWrite() async throws {
+        let session = try PhysiologySession(startingAt: start)
+        for bad in [PhysiologyReading(timestamp: start, heartRate: 5_000),
+                    PhysiologyReading(timestamp: start, hrvSDNN: 1_001)] {
+            XCTAssertThrowsError(try session.ingest([.init(timestamp: end, heartRate: 70), bad])) {
+                XCTAssertEqual($0 as? PhysiologyError, .invalidReading)
+            }
+        }
+        // A rejected batch must not leave the valid first row behind. If it
+        // did, the production retain-on-conflict rule would retain 70 here.
+        try session.ingest(fixture())
+        try await run(session, at: end, context: context())
+        let whole = try PhysiologySession(startingAt: start)
+        try whole.ingest(fixture()); try await run(whole, at: end, context: context())
+        XCTAssertEqual(try session.assessments(from: start, through: end),
+                       try whole.assessments(from: start, through: end))
+        let custom = try PhysiologySession(readingLimits: .init(maximumHeartRate: 200, maximumHRVSDNN: 500))
+        try custom.ingest([.init(timestamp: start, heartRate: 200, hrvSDNN: 500)])
+        XCTAssertThrowsError(try custom.ingest([.init(timestamp: end, heartRate: 201)]))
+        XCTAssertThrowsError(try PhysiologySession(readingLimits: .init(maximumHeartRate: .nan, maximumHRVSDNN: 500)))
+    }
+
+    func testFixtureAndProcessTimeZoneAgree() {
+        XCTAssertEqual(Calendar.current.component(.hour, from: midnight), 0)
+        XCTAssertEqual(Calendar.current.component(.hour, from: start), 9)
+        if let identifier = ProcessInfo.processInfo.environment["TZ"], let zone = TimeZone(identifier: identifier) {
+            XCTAssertEqual(Calendar.current.timeZone.secondsFromGMT(for: start), zone.secondsFromGMT(for: start))
+        }
     }
 
     func testMissingHRVRemainsNilInPublicTrace() async throws {

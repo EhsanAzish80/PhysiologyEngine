@@ -7,6 +7,12 @@ permissions:
 jobs:
   test:
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        timezone: [UTC, America/New_York, America/Chicago, America/Los_Angeles, Europe/Istanbul]
+    env:
+      TZ: ${{ matrix.timezone }}
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain

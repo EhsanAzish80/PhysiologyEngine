@@ -1,6 +1,6 @@
 # Production decision reference
 
-Scope: engine `neuroease-2.0-engine-20261223`. This describes implementation, not medical thresholds. Older source comments can describe superseded scoring; executable policies and tests are authoritative.
+Scope: production decisions packaged in 0.1.1. This describes implementation, not medical thresholds. Older source comments can describe superseded scoring; executable policies and tests are authoritative.
 
 ## Pipeline
 

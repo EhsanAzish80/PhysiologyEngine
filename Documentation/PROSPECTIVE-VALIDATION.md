@@ -6,7 +6,7 @@ Protocol: **PE-PV-001, revision 1**. Status: documentation-only design; no candi
 
 Can a separately authorized candidate reduce rolling asleep ≥Mild below **10%** without buying that reduction through missing assessments, changing awake decisions, or weakening existing safety and persistence behavior?
 
-The immutable production reference is package **0.1.1**, engine **`neuroease-2.0-engine-20261223`**, with the source hashes in [SOURCE-PROVENANCE](../SOURCE-PROVENANCE.md). Documentation baseline commit: `a3330d797dff72a37d504ceebac7b26ea45ff557`. Record the resolved full release-tag commit and hash manifest before execution; do not assume the documentation commit and release tag are identical. Run the reference and candidate through the same adapter, compiler, platform, calendar, inputs and availability schedule, in separate fresh stores.
+The immutable production reference is package **0.1.1**, including its fixed machine decision identifier, with the source hashes in [SOURCE-PROVENANCE](../SOURCE-PROVENANCE.md). Documentation baseline commit: `a3330d797dff72a37d504ceebac7b26ea45ff557`. Record the resolved full release-tag commit and hash manifest before execution; do not assume the documentation commit and release tag are identical. Run the reference and candidate through the same adapter, compiler, platform, calendar, inputs and availability schedule, in separate fresh stores.
 
 The historical **23.1977%** rolling result is context, not a substitute for a newly reproduced control. Floor 6 remains an accepted partial fix with a failed <10% target. Historical B2, duration-normalized variants and ln-HRV/RMSSD variants are not alternative production controls or authorized candidates.
 

@@ -1,5 +1,17 @@
 import Foundation
 
+/// Software ingestion bounds, not clinical reference ranges. Hosts may choose
+/// different finite positive upper bounds for a validated sensor/measurement path.
+public struct PhysiologyReadingLimits: Equatable, Sendable {
+    public let maximumHeartRate: Double
+    public let maximumHRVSDNN: Double
+    public static let standard = Self(maximumHeartRate: 300, maximumHRVSDNN: 1_000)
+    public init(maximumHeartRate: Double, maximumHRVSDNN: Double) {
+        self.maximumHeartRate = maximumHeartRate
+        self.maximumHRVSDNN = maximumHRVSDNN
+    }
+}
+
 /// A caller-supplied observation. HR is beats/minute; HRV is raw SDNN in milliseconds.
 /// Never mix SDNN with RMSSD in a participant's history.
 public struct PhysiologyReading: Codable, Equatable, Sendable {
@@ -45,6 +57,9 @@ public struct UnavailableSleepInterval: Codable, Equatable, Sendable {
 }
 
 public struct DailySleepSummary: Codable, Equatable, Sendable {
+    /// Night label in the prior completed calendar day. To attribute an overnight
+    /// summary to wake day D, use midnight of D-1 in the engine's local calendar.
+    /// The separate `end` is the actual wake/end timestamp on D.
     public let date: Date
     public let end: Date
     public let asleepHours: Double
@@ -184,4 +199,7 @@ public enum PhysiologyError: Error, Equatable, Sendable {
     case invalidInterval
     case invalidContext
     case invalidRange
+    /// No tick could complete within the catch-up budget. Increase the budget
+    /// or schedule a later attempt; do not spin in an immediate retry loop.
+    case insufficientBudget
 }

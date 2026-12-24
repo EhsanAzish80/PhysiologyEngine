@@ -1,6 +1,6 @@
 //
 //  RollingWindowManager.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Manages recent physiological data for real-time risk assessment.
 //  Fetches samples from last 10 minutes, computes rolling averages.
@@ -24,7 +24,7 @@ nonisolated class RollingWindowManager: ObservableObject {
     var historicalSamples: HistoricalReadCache?
     private let now: () -> Date
     private let modelContext: ModelContext
-    private let logger = Logger(subsystem: "com.neuroease.AutonomicADHDMonitor", category: "RollingWindow")
+    private let logger = Logger(subsystem: "com.threensofts.PhysiologyEngine", category: "RollingWindow")
     
     /// Rolling window duration (10 minutes for fresh data)
     private let windowDuration: TimeInterval = 600 // 10 minutes

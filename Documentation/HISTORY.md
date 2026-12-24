@@ -66,6 +66,6 @@ An early draft also discounted wake authorization; that was removed before accep
 
 ## 11. Production promotion and package extraction
 
-All accepted behavior became unconditional in Debug and Release under engine version `neuroease-2.0-engine-20261223`. Old UserDefaults/environment values cannot disable production features. The version change enters the explicit 24-hour repair. Missing sleep is a logged fallback, not a thrown catch-up failure. Historical fix11 and rejected variants remain separate controls in the original harness, not runtime options in the SDK.
+All accepted behavior became unconditional in Debug and Release under the existing checkpoint-compatible engine identifier. Old UserDefaults/environment values cannot disable production features. The version change enters the explicit 24-hour repair. Missing sleep is a logged fallback, not a thrown catch-up failure. Historical fix11 and rejected variants remain separate controls in the original harness, not runtime options in the SDK.
 
 The package extraction preserves the decision path, removes UI/HealthKit convenience dependencies and provides a public DTO/session facade. Three source adaptations are hash-documented: remove a presentation-only color, remove an app-only HealthKit convenience, and add a compiler-compatible explicit initializer. Source and frozen-oracle parity are separate from broader cohort evidence; see [validation](../VALIDATION.md).

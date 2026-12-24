@@ -1,6 +1,6 @@
 //
 //  RiskEngineState.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Persistent state for RiskEngine in SwiftData
 //  Stores strain accumulation and related state that must survive app updates

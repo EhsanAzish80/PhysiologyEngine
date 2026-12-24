@@ -2,7 +2,7 @@
 
 PhysiologyEngine is a local, stateful wellness engine for timestamped heart rate and raw SDNN. It compares readings with personal baselines and maintains a published state with temporal memory. It does not measure a person's feelings, diagnose a condition, or prove why a reading changed.
 
-These documents consolidate the engineering decisions and recorded testing from the December 2026 development cycle. They describe the production decision version `neuroease-2.0-engine-20261223`, as packaged in 0.1.1. Historical reports are summarized rather than copied: no private participant measurements, identifiers, traces, screenshots or original graphs are published here. Charts are newly rendered from explicitly identified public-cohort aggregate tables or synthetic policy examples.
+These documents consolidate the engineering decisions and recorded testing from the December 2026 development cycle. They describe the production decisions packaged in 0.1.1. Historical reports are summarized rather than copied: no private participant measurements, identifiers, traces, screenshots or original graphs are published here. Charts are newly rendered from explicitly identified public-cohort aggregate tables or synthetic policy examples.
 
 ## Reading order
 

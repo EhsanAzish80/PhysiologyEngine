@@ -1,6 +1,6 @@
 //
 //  BaselineEngine.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Computes personalized physiological baselines from 28 completed calendar days of data.
 //  Groups samples by time-of-day and activity state, calculates statistics.
@@ -17,7 +17,7 @@ import Combine
 @MainActor
 final class BaselineEngine: ObservableObject {
     private let modelContext: ModelContext
-    private let logger = Logger(subsystem: "com.neuroease.AutonomicADHDMonitor", category: "BaselineEngine")
+    private let logger = Logger(subsystem: "com.threensofts.PhysiologyEngine", category: "BaselineEngine")
 
     init(modelContext: ModelContext) {
         self.modelContext = modelContext

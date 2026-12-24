@@ -1,6 +1,6 @@
 //
 //  RiskEngine.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Real-time risk assessment engine combining recent physiology with baseline.
 //  Computes deviation (z-scores) and determines risk state.
@@ -248,7 +248,7 @@ nonisolated class RiskEngine: ObservableObject {
     private let now: () -> Date
     private let modelContext: ModelContext
     private let rollingWindow: RollingWindowManager  // Direct HealthKit data access
-    private let logger = Logger(subsystem: "com.neuroease.AutonomicADHDMonitor", category: "RiskEngine")
+    private let logger = Logger(subsystem: "com.threensofts.PhysiologyEngine", category: "RiskEngine")
     
     /// Timer for periodic risk assessment
     private var assessmentTimer: Timer?

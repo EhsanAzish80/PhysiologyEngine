@@ -4,7 +4,7 @@ The [control runner](../Tools/reproduce_public_control.py) reuses the app's exis
 
 ## Scope and prerequisites
 
-The reference is the exact **v0.1.1** commit `a7a67175bfc71a1050c23cd24e01b544e605261e`. The runner extracts its Swift sources directly from Git into a separate Release-mode SwiftPM test target. The engine identifier remains `neuroease-2.0-engine-20261223`. `CATCHUP_BENCH` excludes the app-only DEBUG probe as in the released package.
+The reference is the exact **v0.1.1** commit `a7a67175bfc71a1050c23cd24e01b544e605261e`. The runner extracts its Swift sources directly from Git into a separate Release-mode SwiftPM test target. The existing machine engine identifier remains unchanged. `CATCHUP_BENCH` excludes the app-only DEBUG probe as in the released package.
 
 Two retained inputs are required: the app source snapshot containing the original public harness, and the original production Release public replay archive with `mmash` and `bidsleep` subdirectories. These are not bundled with the package. The runner pins the original harness/helper/scorer hashes and checks the archive's linked core source hashes against release provenance. The archive links 21 core files; `BaselineEngine` is absent because these research scenarios seed baseline rows. Removing three unused app-only models from the generated harness schema is the only replay-test adaptation. Tick iteration, measurement data, baseline seeding, activity policy and output fields are unchanged.
 

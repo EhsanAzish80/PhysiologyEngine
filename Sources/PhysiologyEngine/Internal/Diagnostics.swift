@@ -1,6 +1,6 @@
 //
 //  Diagnostics.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Global diagnostics control for production-safe logging
 //  Prevents console flooding while keeping meaningful event logs

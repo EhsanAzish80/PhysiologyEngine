@@ -23,7 +23,7 @@ nonisolated enum SignalStandardization {
 }
 
 nonisolated enum HRVEvidenceAge {
-    // Existing NeuroEase threshold; this change corrects the clock source only.
+    // Existing threshold; this change corrects the clock source only.
     static let maximumAge: TimeInterval = 20 * 60
 
     static func isFresh(sampleAt: Date?, evaluatedAt: Date) -> Bool {

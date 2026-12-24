@@ -1,6 +1,6 @@
 //
 //  PhysiologicalSample.swift
-//  NeuroEase
+//  PhysiologyEngine
 //
 //  Created by Ehsan Azish on 1/26/2026.
 //  GitHub: github.com/ehsanazish80
@@ -26,7 +26,7 @@ final class PhysiologicalSample {
     /// Heart rate in beats per minute (BPM)
     var heartRate: Double?
     
-    /// Heart rate variability - RMSSD value in milliseconds
+    /// Heart rate variability - raw SDNN value in milliseconds
     var hrv: Double?
     
     /// Whether the user was moving when sample was taken
@@ -46,7 +46,7 @@ final class PhysiologicalSample {
     /// - Parameters:
     ///   - timestamp: When the sample was recorded
     ///   - heartRate: Heart rate in BPM
-    ///   - hrv: HRV RMSSD value in ms
+    ///   - hrv: raw HRV SDNN value in ms
     ///   - isMoving: Motion state at time of sample
     ///   - isInMonitoringSession: Whether from active monitoring session
     ///   - source: Optional source identifier

@@ -100,8 +100,8 @@ nonisolated final class CatchUpCoordinator {
         guard !running else {return .init(ticks:0,snapshots:0,completed:false,cursor:nil,seconds:0,droppedBefore:nil)}
         running=true;defer{running=false}
         let timing=clock
-        let log=Logger(subsystem:"com.neuroease.AutonomicADHDMonitor",category:"CatchUp")
-        let signpost=OSLog(subsystem:"com.neuroease.AutonomicADHDMonitor",category:"CatchUp")
+        let log=Logger(subsystem:"com.threensofts.PhysiologyEngine",category:"CatchUp")
+        let signpost=OSLog(subsystem:"com.threensofts.PhysiologyEngine",category:"CatchUp")
         let sid=OSSignpostID(log:signpost)
         os_signpost(.begin,log:signpost,name:"CatchUpChunk",signpostID:sid)
         log.info("chunk start wake=\(wake.timeIntervalSince1970,privacy:.public)")
@@ -169,7 +169,7 @@ nonisolated final class CatchUpCoordinator {
         phases["contextActive"]=timing.elapsed().active
         if cancelled() || remaining()<=0.25 {model.rollback();return result(ticks:0,saved:0,complete:false,dropped:dropped)}
         let clock=Clock(cursor)
-        let suite="NeuroEase.CatchUp."+UUID().uuidString
+        let suite="PhysiologyEngine.CatchUp."+UUID().uuidString
         guard let defaults=UserDefaults(suiteName:suite) else {fatalError("Isolated worker defaults unavailable")}
         defer{defaults.removePersistentDomain(forName:suite)}
         let unavailablePeriods=self.sleepUnavailablePeriods.filter{$0.end>(repairLower ?? lower) && $0.start<=target}

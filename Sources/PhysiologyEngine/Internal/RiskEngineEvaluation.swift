@@ -1,6 +1,6 @@
 //
 //  RiskEngineEvaluation.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Forensic log entry for every RiskEngine evaluation cycle
 //  Captures state before/after smoothing for export analysis

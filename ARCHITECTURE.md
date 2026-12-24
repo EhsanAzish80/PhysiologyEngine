@@ -6,7 +6,7 @@ The host owns sensor permissions, queries, notification policy, background sched
 
 `PhysiologySession` serializes ingestion and processing for one participant on the MainActor. `advance` refreshes baseline rows and runs the existing `CatchUpCoordinator`; it does not introduce a competing live timer. For interactive apps use bounded `maxTicks`, `chunkSize` and `budgetSeconds` and resume across slices. Work between yields is synchronous: MainActor isolation is a correctness boundary, not a guarantee of zero UI cost.
 
-Use a separate private directory and session for each participant. Existing NeuroEasee/Tensly stores are **not** migrated by this package. Supply observations through the public DTOs instead. Close all sessions before deleting a participant directory; do not delete a live SwiftData store.
+Use a separate private directory and session for each participant. Existing application stores are **not** migrated by this package. Supply observations through the public DTOs instead. Close all sessions before deleting a participant directory; do not delete a live SwiftData store.
 
 ## Data flow
 
@@ -43,6 +43,6 @@ The decision engine files are copied without formula changes. Source adaptations
 
 `SOURCE-PROVENANCE.md` records hashes. `Tools/verify_source.py` checks those hashes and confirms that the two test-only frozen oracle files differ solely by type-name changes. Synthetic tests compare snapshots, published states, score, strain and z-score bit patterns against that oracle, plus chunk resume, sleep fallback/repair, no-evidence handling and instance isolation.
 
-Some retained source comments predate production 2.0, including descriptions of earlier voting behavior and an old RMSSD comment in the internal sample model. The current implementation and public API's **SDNN** contract are authoritative; this extraction does not reinterpret the signal or claim that historical comments are current specifications.
+Some retained source comments predate production 2.0, including descriptions of earlier voting behavior. The current implementation and public API's **SDNN** contract are authoritative; this extraction does not reinterpret the signal or claim that historical comments are current specifications.
 
 No cohort downloads, pilot input, pilot-derived reports, app UI/assets, subscription logic or private Git history are included. Extraction tests demonstrate functional equivalence on the included synthetic scenarios, not population-level accuracy or medical certification.

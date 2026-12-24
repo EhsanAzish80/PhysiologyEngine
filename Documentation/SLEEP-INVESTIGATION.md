@@ -1,6 +1,6 @@
 # Residual rolling sleep Mild: control investigation and one proposed experiment
 
-Date: 24 December 2026. Reference: **v0.1.1**, commit `a7a67175bfc71a1050c23cd24e01b544e605261e`, engine `neuroease-2.0-engine-20261223`. Production behavior is unchanged. The only new engine execution here is an instrumented **production control** plus one synthetic production fixture. **No candidate was implemented or scored.**
+Date: 24 December 2026. Reference: **v0.1.1**, commit `a7a67175bfc71a1050c23cd24e01b544e605261e`. Production behavior is unchanged. The only new engine execution here is an instrumented **production control** plus one synthetic production fixture. **No candidate was implemented or scored.**
 
 ## What was measured
 

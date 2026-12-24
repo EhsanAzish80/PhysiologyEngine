@@ -1,6 +1,6 @@
 //
 //  RiskState.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Risk state classification based on HRV deviation from baseline.
 //  Used for internal detection and future notification logic.

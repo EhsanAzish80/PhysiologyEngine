@@ -1,10 +1,12 @@
 # PhysiologyEngine
 
-A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline. Extracted from the NeuroEasee 2.0 production engine, with a provider-independent public API.
+A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline. A provider-independent API keeps observation collection separate from assessment.
 
 **MIT licensed. No third-party package dependencies, HealthKit queries, UI, billing, network calls, analytics, notifications or automatic timers.** Your app supplies the observations and schedules work. SwiftData stores each participant's history and checkpoint locally.
 
 This is a general-wellness algorithm, not a diagnostic or treatment system. The output describes changes in physiological evidence, not a person's emotions or a clinical stress measurement. Accuracy for a particular population, device or use case is not guaranteed. Assess suitability before deployment.
+
+**Known calibration failure:** rolling public BIDSleep replay publishes Mild or higher during **23.2% of asleep ticks**, above the original **<10%** target. Night floor 6 is only a partial improvement. See the [reproduced control](Documentation/CONTROL-REPRODUCTION.md) and [sleep investigation](Documentation/SLEEP-INVESTIGATION.md); no candidate fix has been promoted.
 
 ## Requirements
 
@@ -23,7 +25,7 @@ Or in `Package.swift`:
 
 ```swift
 .package(url: "https://github.com/EhsanAzish80/PhysiologyEngine.git",
-         .upToNextMinor(from: "0.1.1"))
+         .upToNextMinor(from: "0.1.2"))
 ```
 
 ## Use
@@ -64,6 +66,8 @@ let reading = PhysiologyReading(
 )
 ```
 
+Ingestion rejects non-finite/non-positive values and, by default, HR >300 bpm or SDNN >1,000 ms. These are configurable **software ingestion bounds**, not clinical reference ranges or sensor-quality validation. Set `readingLimits:` on the session to match a validated measurement path. A rejected batch writes nothing; readings are never silently clamped. Limits apply to new ingestion, not retroactive cleanup of an existing store. Non-nil mistakes already stored cannot yet be corrected through this API.
+
 Provide real movement evidence. `steps: nil` / `workouts: nil` means the query is unavailable; an empty array means a successful query with no events. The preserved production activity policy infers stationarity when there is recent HR and no positive steps/workout evidence, even if those queries are unavailable. The High-HR override also permits unknown activity; it suppresses explicitly moving activity. Do not treat missing motion data as proof of rest. A reading's `isMoving` flag alone does not replace the step/workout history used by this policy. These are inherited limitations, not new SDK guarantees.
 
 ```swift
@@ -97,6 +101,7 @@ Baseline learning uses the engine's existing prior-completed-day window, station
 - `startingAt` seeds only a fresh store; existing checkpoints always win. Omitting it uses the production catch-up default (bounded preceding-day window).
 - Advance chronologically. A target earlier than the committed cursor is rejected; late-context repair is requested by supplying updated history at the current/newer target, not by manually winding the public clock backwards.
 - Catch-up evaluates at 30-second ticks and commits chunks. Cancellation and budget expiry resume from a completed chunk. `PhysiologyProgress.droppedBefore` exposes the production bounded-backlog policy; a completed result does not mean arbitrary historical backlog was evaluated. Inspect this value.
+- `advance` throws `CancellationError` on task cancellation. Catch-up budgets must be finite and **>0.25 seconds**; smaller budgets cannot leave the coordinator's save reserve. If a valid budget completes no tick, `.insufficientBudget` stops immediate retry loops: increase the budget or reschedule. Committed chunks survive cancellation. The budget currently covers catch-up, **not** baseline preparation, history fetches or ingestion; it is not a bound on MainActor occupancy.
 - Late sleep context and changed historical samples reuse the existing rewind/repair rules. Engine-version changes reuse the existing 24-hour repair path. This is not a second live-evaluation job.
 - Baselines refresh at the supplied wake date using prior completed days, matching the app's orchestration. This is not an arbitrary strictly-causal research replay: for such research, advance chronologically and deliver only the observations/context available at that time. Do not pre-load future information or compare different time-zone calendars as if identical.
 - Calendar segmentation follows the device's current calendar/time zone. This release does not override the process time zone or provide per-session time zones.
@@ -128,15 +133,17 @@ swift test -c release
 
 If building on an external scratch volume, pass `--scratch-path /your/scratch/path`. No downloaded datasets are required. Tests compare the facade with test-only frozen production sources using synthetic inputs, including bit patterns for strain and z-scores, checkpoint resumption, no-evidence behavior and participant isolation. This verifies extraction correctness; it is not clinical validation.
 
-Engine decision version: `neuroease-2.0-engine-20261223`. Package version: `0.1.1`. See [source provenance](SOURCE-PROVENANCE.md) for hashes and the three non-decision source adaptations. Original app source files were not changed. Frozen test-oracle identifiers are renamed solely to coexist with the extracted core.
+Package version: `0.1.2`. Decision behavior is unchanged from 0.1.1. See [source provenance](SOURCE-PROVENANCE.md) for source hashes and non-decision adaptations. Frozen test-oracle identifiers are renamed solely to coexist with the core.
 
-The package defines the upstream `CATCHUP_BENCH` compilation symbol only to exclude an app-specific DEBUG probe callback. That symbol does not alter decision formulas, thresholds or persistence behavior in these sources.
+The package defines the `CATCHUP_BENCH` compilation symbol only to exclude an app-specific DEBUG probe callback. That symbol does not alter decision formulas, thresholds or persistence behavior in these sources.
 
 The legacy core compiles in Swift 5 language mode with a Swift 6.2+ toolchain; the public example compiles in Swift 6 mode to check client interoperability.
 
 ## License
 
 [MIT](LICENSE), copyright Ehsan Azish. Commercial and closed-source use is permitted subject to the MIT notice requirements. No Apple frameworks, datasets, participant exports, app assets or third-party licensed recordings are redistributed.
+
+See [CONTRIBUTING](CONTRIBUTING.md) for development checks and [SECURITY](SECURITY.md) for reporting concerns. The package includes a DocC catalog and Swift Package Index documentation configuration; hosted documentation is not yet verified.
 
 ## Detailed documentation and engineering evidence
 

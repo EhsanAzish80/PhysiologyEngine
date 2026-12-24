@@ -1,6 +1,6 @@
 //
 //  RiskSnapshot.swift
-//  AutonomicADHDMonitor
+//  PhysiologyEngine
 //
 //  Lightweight historical record of computed risk state at a specific moment.
 //  Persisted every evaluation cycle to enable accurate chart visualization.

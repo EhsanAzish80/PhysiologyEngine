@@ -1,6 +1,6 @@
 # 0.1.0 extraction validation
 
-Recorded 24 December 2026. Engine decision version: `neuroease-2.0-engine-20261223`.
+Recorded 24 December 2026. Decision reference: package 0.1.1.
 
 ## Local verification
 
