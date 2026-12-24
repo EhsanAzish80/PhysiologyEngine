@@ -1,6 +1,6 @@
 # PhysiologyEngine
 
-A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline. Extracted from the NeuroEasee 2.0 production engine, with a provider-independent public API.
+A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline. Extracted from the Tensly 1.4 production engine, with a provider-independent public API.
 
 **MIT licensed. No third-party package dependencies, HealthKit queries, UI, billing, network calls, analytics, notifications or automatic timers.** Your app supplies the observations and schedules work. SwiftData stores each participant's history and checkpoint locally.
 
