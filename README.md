@@ -1,6 +1,6 @@
 # PhysiologyEngine
 
-A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline. A provider-independent API keeps observation collection separate from assessment.
+A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline, with a provider-independent public API.
 
 **MIT licensed. No third-party package dependencies, HealthKit queries, UI, billing, network calls, analytics, notifications or automatic timers.** Your app supplies the observations and schedules work. SwiftData stores each participant's history and checkpoint locally.
 
