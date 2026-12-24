@@ -39,3 +39,5 @@ Public cohorts are not an ADHD diagnostic validation group. No sensitivity, spec
 A future change should ship with a versioned decision contract, replayable controls, explicit migration/repair behavior, preserved failures and a reproducible prospective gate.
 
 The [prospective validation plan](PROSPECTIVE-VALIDATION.md) fixes the production reference, coverage and awake-preservation controls, <10% rolling sleep target and protected mechanism gates for a future authorized candidate. It is an unexecuted engineering protocol, not a change to production decisions or evidence that calibration has passed.
+
+The [public-control sleep investigation](SLEEP-INVESTIGATION.md) identifies duration-assisted accumulation and retained strain as major mechanisms and proposes one asleep-only corroboration experiment. Its diagnostic replay preserves the original control; no candidate is implemented or scored, and the <10% target remains failed.
