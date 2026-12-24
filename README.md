@@ -3,7 +3,7 @@
 [![Swift version compatibility](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FEhsanAzish80%2FPhysiologyEngine%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine)
 [![Platform compatibility](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FEhsanAzish80%2FPhysiologyEngine%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine)
 
-[Swift Package Index](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine) · [SPI build results](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine/builds) · [Integration guide](Documentation/INTEGRATION.md)
+[Swift Package Index](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine) · [SPI build results](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine/builds) · [API documentation](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine/v0.1.2/documentation/physiologyengine) · [Integration guide](Documentation/INTEGRATION.md)
 
 A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline, with a provider-independent public API.
 
@@ -182,7 +182,7 @@ The legacy core compiles in Swift 5 language mode with a Swift 6.2+ toolchain; t
 
 [MIT](LICENSE), copyright Ehsan Azish. Commercial and closed-source use is permitted subject to the MIT notice requirements. No Apple frameworks, datasets, participant exports, app assets or third-party licensed recordings are redistributed.
 
-See [CONTRIBUTING](CONTRIBUTING.md) for development checks and [SECURITY](SECURITY.md) for reporting concerns. The package includes a DocC catalog and Swift Package Index documentation configuration. Check the [SPI listing](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine) for hosted documentation availability; the [repository integration guide](Documentation/INTEGRATION.md) is available independently of index builds.
+See [CONTRIBUTING](CONTRIBUTING.md) for development checks and [SECURITY](SECURITY.md) for reporting concerns. The package includes a DocC catalog and Swift Package Index documentation configuration. [Hosted API documentation for v0.1.2](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine/v0.1.2/documentation/physiologyengine) is available on Swift Package Index; the [repository integration guide](Documentation/INTEGRATION.md) covers end-to-end usage.
 
 ## Detailed documentation and engineering evidence
 
