@@ -3,6 +3,8 @@
 [![Swift version compatibility](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FEhsanAzish80%2FPhysiologyEngine%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine)
 [![Platform compatibility](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FEhsanAzish80%2FPhysiologyEngine%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine)
 
+**Apple platforms only.** SPI also tests Linux, Wasm and Android; build failures on those unsupported platforms are expected.
+
 [Swift Package Index](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine) · [SPI build results](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine/builds) · [API documentation](https://swiftpackageindex.com/EhsanAzish80/PhysiologyEngine/v0.1.2/documentation/physiologyengine) · [Integration guide](Documentation/INTEGRATION.md)
 
 A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline, with a provider-independent public API.
