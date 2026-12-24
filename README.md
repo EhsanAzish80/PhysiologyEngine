@@ -1,0 +1,139 @@
+# PhysiologyEngine
+
+A standalone Swift Package for assessing sustained changes in heart-rate and HRV readings relative to a person's own baseline. Extracted from the NeuroEasee 2.0 production engine, with a provider-independent public API.
+
+**MIT licensed. No third-party package dependencies, HealthKit queries, UI, billing, network calls, analytics, notifications or automatic timers.** Your app supplies the observations and schedules work. SwiftData stores each participant's history and checkpoint locally.
+
+This is a general-wellness algorithm, not a diagnostic or treatment system. The output describes changes in physiological evidence, not a person's emotions or a clinical stress measurement. Accuracy for a particular population, device or use case is not guaranteed. Assess suitability before deployment.
+
+## Requirements
+
+- Swift 6.2 or newer; Apple platforms only.
+- iOS 18+, macOS 15+, watchOS 11+, tvOS 18+, visionOS 2+.
+- SwiftData, Foundation, Combine, OSLog and CryptoKit are Apple system dependencies.
+- Linux and Android are **not** supported by this release.
+
+The model's raw HRV input is **SDNN in milliseconds**. Do not substitute RMSSD or mix HRV metrics; RMSSD mode is not part of this release. Missing HRV must remain nil, never synthesized.
+
+## Install
+
+In Xcode, add `https://github.com/EhsanAzish80/PhysiologyEngine` as a package dependency and select the `PhysiologyEngine` library.
+
+Or in `Package.swift`:
+
+```swift
+.package(url: "https://github.com/EhsanAzish80/PhysiologyEngine.git",
+         .upToNextMinor(from: "0.1.0"))
+```
+
+## Use
+
+```swift
+import Foundation
+import PhysiologyEngine
+
+@MainActor
+func process(readings: [PhysiologyReading],
+             context: PhysiologyContext,
+             firstTick: Date,
+             now: Date,
+             participantDirectory: URL) async throws -> [PhysiologyAssessment] {
+    let session = try PhysiologySession(
+        storage: .directory(participantDirectory),
+        startingAt: firstTick
+    )
+    try session.ingest(readings)
+    var progress: PhysiologyProgress
+    repeat {
+        progress = try await session.advance(to: now, context: context)
+        // Between incomplete calls the host may yield/schedule another slice.
+    } while !progress.completed
+    return try session.assessments(from: firstTick, through: now)
+}
+```
+
+For an observation:
+
+```swift
+let reading = PhysiologyReading(
+    timestamp: measuredAt,
+    heartRate: 72,       // bpm, optional
+    hrvSDNN: nil,        // ms, optional; never manufacture an HRV reading
+    isMoving: false,     // unknown is nil
+    availableAt: receivedAt
+)
+```
+
+Provide real movement evidence. `steps: nil` / `workouts: nil` means the query is unavailable; an empty array means a successful query with no events. The preserved production activity policy infers stationarity when there is recent HR and no positive steps/workout evidence, even if those queries are unavailable. The High-HR override also permits unknown activity; it suppresses explicitly moving activity. Do not treat missing motion data as proof of rest. A reading's `isMoving` flag alone does not replace the step/workout history used by this policy. These are inherited limitations, not new SDK guarantees.
+
+```swift
+let context = PhysiologyContext(
+    steps: knownSteps,
+    workouts: knownWorkouts,
+    sleep: .available(knownAsleepIntervals),
+    unavailableSleep: missingSleepPeriods,
+    sleepSummaries: knownNightSummaries,
+    source: "my-sensor-adapter",
+    observedAt: receivedAt
+)
+```
+
+Sleep intervals mean **asleep**, not in-bed. Do not infer an asleep interval from a clock range. Use `.unavailable(reason:)` for denied access, query failure, absent records or sleep not yet delivered. When older sleep is available but the current night is missing, supply `unavailableSleep` for the affected period. An available empty asleep list explicitly means known awake; it is not a missing-data fallback.
+
+Pass all known history needed for learning and repair, not just the newest step or sleep interval. Inputs are not fetched or inferred by the SDK. Daily resting-HR and respiratory observations are optional. `DailySleepSummary` supplies the separate overnight-duration input; asleep intervals supply baseline segmentation and the episode cap. Neither replaces the other.
+
+### Learning and states
+
+Baseline learning uses the engine's existing prior-completed-day window, stationarity filtering and minimum evidence. A segment normally needs at least 20 HR observations across 3 days and 3 HRV observations in its relevant HRV pool. Awake HRV is pooled; Night HRV is separate. New/HR-only histories may remain Not assessed. The SDK does not silently seed population baselines or loosen readiness.
+
+`PhysiologyAssessment` exposes timestamp, published `state`, the separate legacy `physiologicalState` channel, strain, zHR/zHRV and engine version. **Display the published `state`**, not the legacy channel. Values are `.calm`, `.mild`, `.moderate`, `.high` or `.notAssessed`. These are stored snapshots at the existing change/periodic cadence, not one output per 30-second tick. Counting snapshot rows is not a calculation of state-minutes. No evidence is never a fabricated Calm reading. During a gap, the last historical assessment retains its old timestamp; the host must show freshness and coverage honestly and must not extend a state indefinitely through missing readings.
+
+`baselines()` returns segment medians, robust spreads and counts. `decisionTraces(from:through:)` returns published and preliminary states, the existing evaluation cadence, state/score evidence and versioned `auditJSON`, including sleep fallback and medication allowance provenance. Absent HRV stays nil in the public trace. Traces are **not** a row for every tick: the production cadence records changes and periodic evidence. They may contain sensitive health information.
+
+### Persistence, threading and repair
+
+- Keep **one session per participant/store** and one writer for that store. Never open the same store with two sessions concurrently. Calls are MainActor-isolated; reentrant work while evaluation awaits throws `.busy` rather than racing.
+- `.memory` is useful for tests or short-lived processing. `.directory(URL)` creates `PhysiologyEngine.store`; the caller chooses a private location and its protection/backup policy. The library does not erase stores or prune raw history automatically. Your application must implement consent, retention and deletion appropriate to its use.
+- `startingAt` seeds only a fresh store; existing checkpoints always win. Omitting it uses the production catch-up default (bounded preceding-day window).
+- Advance chronologically. A target earlier than the committed cursor is rejected; late-context repair is requested by supplying updated history at the current/newer target, not by manually winding the public clock backwards.
+- Catch-up evaluates at 30-second ticks and commits chunks. Cancellation and budget expiry resume from a completed chunk. `PhysiologyProgress.droppedBefore` exposes the production bounded-backlog policy; a completed result does not mean arbitrary historical backlog was evaluated. Inspect this value.
+- Late sleep context and changed historical samples reuse the existing rewind/repair rules. Engine-version changes reuse the existing 24-hour repair path. This is not a second live-evaluation job.
+- Baselines refresh at the supplied wake date using prior completed days, matching the app's orchestration. This is not an arbitrary strictly-causal research replay: for such research, advance chronologically and deliver only the observations/context available at that time. Do not pre-load future information or compare different time-zone calendars as if identical.
+- Calendar segmentation follows the device's current calendar/time zone. This release does not override the process time zone or provide per-session time zones.
+- Ingestion validates a batch before writing, merges independent signals at one timestamp, and retains existing non-nil values on conflict. It does not support correcting a non-nil HR value through ingest; do not use it as a general observation-editing API.
+- The core uses Apple's OSLog. It has no remote telemetry. Review local logging/export behavior for your host's privacy requirements.
+
+### Privacy manifest
+
+The package bundles `PrivacyInfo.xcprivacy`: no tracking or SDK collection, `C56D.1` for caller-requested local preferences used during engine processing, and `35F9.1` for elapsed-work/budget timing. It does not send preferences, health readings or raw boot-clock values off-device. The host remains responsible for its own app disclosures, permissions, exports and other SDKs. See [Apple's required-reason API guidance](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
+
+### Medication context
+
+`PhysiologyContextEvent` supports explicit medication class and duration, or caffeine. Only explicitly classified stimulants receive the existing temporary 6-bpm load-channel allowance, with the existing taper/max-overlap behavior. Caffeine gets zero allowance. The raw High-HR override is unchanged. No medication names, dosages or clinical effects are inferred. These are algorithm parameters, not medication guidance.
+
+## Run the synthetic example
+
+```sh
+swift run PhysiologyExample
+```
+
+The example generates its own fictitious history, learns real baselines, advances the engine and prints synthetic results. It does not read HealthKit or local health exports.
+
+## Test
+
+```sh
+swift test
+swift test -c release
+```
+
+If building on an external scratch volume, pass `--scratch-path /your/scratch/path`. No downloaded datasets are required. Tests compare the facade with test-only frozen production sources using synthetic inputs, including bit patterns for strain and z-scores, checkpoint resumption, no-evidence behavior and participant isolation. This verifies extraction correctness; it is not clinical validation.
+
+Engine decision version: `neuroease-2.0-engine-20261223`. Package version: `0.1.0`. See [source provenance](SOURCE-PROVENANCE.md) for hashes and the two presentation/integration-only source adaptations. Original app source files were not changed. Frozen test-oracle identifiers are renamed solely to coexist with the extracted core.
+
+The package defines the upstream `CATCHUP_BENCH` compilation symbol only to exclude an app-specific DEBUG probe callback. That symbol does not alter decision formulas, thresholds or persistence behavior in these sources.
+
+The legacy core compiles in Swift 5 language mode with a Swift 6.2+ toolchain; the public example compiles in Swift 6 mode to check client interoperability.
+
+## License
+
+[MIT](LICENSE), copyright Ehsan Azish. Commercial and closed-source use is permitted subject to the MIT notice requirements. No Apple frameworks, datasets, participant exports, app assets or third-party licensed recordings are redistributed.

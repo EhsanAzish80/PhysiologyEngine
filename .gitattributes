@@ -1,0 +1,3 @@
+# Preserve the frozen upstream source's formatting for exact provenance hashes.
+Sources/PhysiologyEngine/Internal/*.swift whitespace=-blank-at-eol,-blank-at-eof
+Tests/PhysiologyEngineTests/Reference*.swift whitespace=-blank-at-eol,-blank-at-eof

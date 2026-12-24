@@ -1,0 +1,30 @@
+name: Swift Package
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Source provenance and privacy boundaries
+        run: python3 Tools/verify_source.py
+      - name: Debug tests
+        run: swift test
+      - name: Release tests
+        run: swift test -c release
+      - name: Run public API example
+        run: swift run -c release PhysiologyExample
+  apple-platforms:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        platform: [iOS, watchOS, tvOS, visionOS]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build library without signing
+        run: xcodebuild -scheme PhysiologyEngine -configuration Debug -destination 'generic/platform=${{ matrix.platform }}' -derivedDataPath .build/platform CODE_SIGNING_ALLOWED=NO build
