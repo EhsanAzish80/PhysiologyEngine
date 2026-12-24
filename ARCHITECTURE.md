@@ -39,7 +39,7 @@ An explicitly classified stimulant context event supplies the preserved 6-bpm Mi
 
 ## Source and test evidence
 
-The decision engine files are copied without formula changes. The two source adaptations remove a SwiftUI colour property and the app-only automatic HealthKit baseline convenience. The explicit baseline refresh body is preserved. A compiler symbol excludes only the upstream app's DEBUG test probe.
+The decision engine files are copied without formula changes. Source adaptations remove a SwiftUI colour property and the app-only automatic HealthKit baseline convenience, and add an explicit policy initializer for older Swift toolchains. The explicit baseline refresh body is preserved. A compiler symbol excludes only the upstream app's DEBUG test probe.
 
 `SOURCE-PROVENANCE.md` records hashes. `Tools/verify_source.py` checks those hashes and confirms that the two test-only frozen oracle files differ solely by type-name changes. Synthetic tests compare snapshots, published states, score, strain and z-score bit patterns against that oracle, plus chunk resume, sleep fallback/repair, no-evidence handling and instance isolation.
 

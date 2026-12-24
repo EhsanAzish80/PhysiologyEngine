@@ -1,3 +1,7 @@
+## 0.1.1
+
+Explicit policy initializer for compatibility with earlier Swift toolchains; no decision changes.
+
 # PhysiologyEngine 0.1.0
 
 Initial public MIT-licensed Swift Package by Ehsan Azish.

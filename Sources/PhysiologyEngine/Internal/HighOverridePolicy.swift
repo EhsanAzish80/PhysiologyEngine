@@ -26,6 +26,9 @@ nonisolated struct HighOverridePolicy: Codable {
     private var lastEvaluation: Date?
     private var lastSample: Date?
 
+    // Explicit for Swift toolchains that do not synthesize this memberwise initializer.
+    init(variant: Variant = .activity) { self.variant = variant }
+
     mutating func evaluate(at now: Date, latestHR: Date?, zHR: Double,
                            zHRV: Double, freshHRV: Bool, activity: EngineActivity) -> Bool {
         let sampleValid = latestHR.map { $0 <= now && now.timeIntervalSince($0) <= 600 } ?? false

@@ -23,7 +23,7 @@ Or in `Package.swift`:
 
 ```swift
 .package(url: "https://github.com/EhsanAzish80/PhysiologyEngine.git",
-         .upToNextMinor(from: "0.1.0"))
+         .upToNextMinor(from: "0.1.1"))
 ```
 
 ## Use
@@ -128,7 +128,7 @@ swift test -c release
 
 If building on an external scratch volume, pass `--scratch-path /your/scratch/path`. No downloaded datasets are required. Tests compare the facade with test-only frozen production sources using synthetic inputs, including bit patterns for strain and z-scores, checkpoint resumption, no-evidence behavior and participant isolation. This verifies extraction correctness; it is not clinical validation.
 
-Engine decision version: `neuroease-2.0-engine-20261223`. Package version: `0.1.0`. See [source provenance](SOURCE-PROVENANCE.md) for hashes and the two presentation/integration-only source adaptations. Original app source files were not changed. Frozen test-oracle identifiers are renamed solely to coexist with the extracted core.
+Engine decision version: `neuroease-2.0-engine-20261223`. Package version: `0.1.1`. See [source provenance](SOURCE-PROVENANCE.md) for hashes and the three non-decision source adaptations. Original app source files were not changed. Frozen test-oracle identifiers are renamed solely to coexist with the extracted core.
 
 The package defines the upstream `CATCHUP_BENCH` compilation symbol only to exclude an app-specific DEBUG probe callback. That symbol does not alter decision formulas, thresholds or persistence behavior in these sources.
 

@@ -2,7 +2,7 @@
 
 Decision version: `neuroease-2.0-engine-20261223`. Clean source extraction, no app Git history or datasets.
 
-The baseline HealthKit convenience and RiskState colour property are the only source adaptations. Decision formulas, checkpoint and catch-up code are unchanged.
+Source adaptations remove the baseline HealthKit convenience and RiskState colour property, and provide an explicit HighOverridePolicy initializer for older Swift toolchains. Decision formulas, checkpoint and catch-up code are unchanged.
 
 | Source | Original SHA-256 | Package SHA-256 | Adaptation |
 |---|---|---|---|
@@ -13,7 +13,7 @@ The baseline HealthKit convenience and RiskState colour property are the only so
 | Engines/DaySignalHistory.swift | 5c85913a36bef5ad39af0e49dcb84253d858710eb1c6deeb301af3dd3ed1d80f | 5c85913a36bef5ad39af0e49dcb84253d858710eb1c6deeb301af3dd3ed1d80f | Byte-identical |
 | Engines/ElevatedHRDuration.swift | 5002f3532df62fbe3b4d073c684500dc6363653c3069af7e1f3008daf2c364cf | 5002f3532df62fbe3b4d073c684500dc6363653c3069af7e1f3008daf2c364cf | Byte-identical |
 | Engines/EngineSafeguards.swift | 036ec8eaf713f7de66de81884ce421428c5a79eb27280b00b9a994a70d7039a3 | 036ec8eaf713f7de66de81884ce421428c5a79eb27280b00b9a994a70d7039a3 | Byte-identical |
-| Engines/HighOverridePolicy.swift | e78c65fae7ca51365ed6d0ab015346a8b0a2fa380a1f104a10304a800d048d89 | e78c65fae7ca51365ed6d0ab015346a8b0a2fa380a1f104a10304a800d048d89 | Byte-identical |
+| Engines/HighOverridePolicy.swift | e78c65fae7ca51365ed6d0ab015346a8b0a2fa380a1f104a10304a800d048d89 | 2ea8dba7a3e7da3fa1f49fd7d8e75442be07790eb7d7525af803ab58a60326d2 | Explicit variant initializer; no decision change |
 | Engines/HistoricalReadCache.swift | a8b8b37e8f681f3efa334b9e2bcdde2ceb80909e3aac85eaba7b4e71a34ce766 | a8b8b37e8f681f3efa334b9e2bcdde2ceb80909e3aac85eaba7b4e71a34ce766 | Byte-identical |
 | Engines/RiskEngine.swift | af25c2063f014ef3e95e01d1c6e11d3a282d40562b6c03840def68438d29d8ad | af25c2063f014ef3e95e01d1c6e11d3a282d40562b6c03840def68438d29d8ad | Byte-identical |
 | Engines/RollingWindowManager.swift | b1141b34d479b0b49c8787559e364a67697fa986f54e9c1ff8898f3cbe43c579 | b1141b34d479b0b49c8787559e364a67697fa986f54e9c1ff8898f3cbe43c579 | Byte-identical |
@@ -28,3 +28,5 @@ The baseline HealthKit convenience and RiskState colour property are the only so
 | Models/RiskState.swift | 78bbc281d37d3e618f3178f73d6a81469723312f3533ed64f156cd5a7abedc00 | ba21902fc5bdbdfb2493987f1fb67cd448800b665626cb6162eae998158e2f11 | Removed SwiftUI import and presentation-only color property |
 | Utilities/Diagnostics.swift | 2a753f30510d276f3a21c73728a1dd6b7d26f370f7092592e0fc485f7c8103ac | 2a753f30510d276f3a21c73728a1dd6b7d26f370f7092592e0fc485f7c8103ac | Byte-identical |
 | Utilities/PhysiologicalSampleIngestion.swift | 514c27c16be4ba9a27678f93eab0f3c9f74eaad61cc8534e403beb2f842b193f | 514c27c16be4ba9a27678f93eab0f3c9f74eaad61cc8534e403beb2f842b193f | Byte-identical |
+
+Compatibility adaptation in v0.1.1: HighOverridePolicy has an explicit variant initializer for Swift 6.3 and earlier. It assigns the same default and changes no decision formula.

@@ -12,7 +12,7 @@ Recorded 24 December 2026. Engine decision version: `neuroease-2.0-engine-202612
 | watchOS Debug library build, signing disabled | Passed |
 | tvOS Debug library build, signing disabled | Passed |
 | visionOS Debug library build, signing disabled | Passed |
-| Source provenance | 22 hashes verified; 20 byte-identical copies, 2 documented non-decision adaptations |
+| Source provenance | 22 hashes verified; 19 byte-identical copies, 3 documented non-decision adaptations |
 | Frozen-oracle provenance | Risk engine/coordinator match production copies after reversing test-only type renames |
 | Privacy manifest | Bundled resource parsed and required-reason categories checked |
 | Source/private-data scan | No secrets, datasets, CSVs, stores, pilot exports, images or app assets |
