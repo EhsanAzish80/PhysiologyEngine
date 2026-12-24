@@ -13,6 +13,8 @@ jobs:
         run: swift --version
       - name: Source provenance and privacy boundaries
         run: python3 Tools/verify_source.py
+      - name: Documentation links and figure boundaries
+        run: python3 Tools/check_documentation.py
       - name: Debug tests
         run: swift test
       - name: Release tests

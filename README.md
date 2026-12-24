@@ -137,3 +137,7 @@ The legacy core compiles in Swift 5 language mode with a Swift 6.2+ toolchain; t
 ## License
 
 [MIT](LICENSE), copyright Ehsan Azish. Commercial and closed-source use is permitted subject to the MIT notice requirements. No Apple frameworks, datasets, participant exports, app assets or third-party licensed recordings are redistributed.
+
+## Detailed documentation and engineering evidence
+
+Read the [developer and evidence guide](Documentation/README.md) for integration, decision rules, the December engineering decision history, public-cohort replay tables and graphs, rejected experiments, test coverage and unresolved limits. Public replay results are historical reports, not a new package cohort run; private participant data and derived graphs are excluded.

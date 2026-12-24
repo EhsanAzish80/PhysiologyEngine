@@ -37,3 +37,7 @@ Toolchain: Apple Swift 6.4.4 / Xcode 27.3 on Apple Silicon. Core language mode i
 All inputs here are generated synthetic fixtures. No pilot inputs, pilot-derived outputs or downloaded research datasets are included. These are extraction and integration checks, **not** clinical validation or a rerun of population-level accuracy studies. There is no claim that every possible input has been exhaustively compared.
 
 Known inherited behavior is documented in README and ARCHITECTURE, including unknown-motion handling, SDNN-only calibration, per-segment learning minima, bounded backlog and calendar/time-zone dependence. The library has no sensor queries, UI, purchase logic, notification delivery or network transport. The host owns those responsibilities and its own retention/privacy policies.
+
+## Documentation expansion
+
+The developer/evidence guide and five figures were added after 0.1.1. Graph inputs are only transcribed public-cohort aggregate tables or synthetic policy formulas. Links, figure metadata and publication boundaries are checked by `Tools/check_documentation.py`; source hashes remain unchanged. The historical cohort matrix was not rerun for this documentation update, and its failed night-calibration target and later timing exception remain explicit.
