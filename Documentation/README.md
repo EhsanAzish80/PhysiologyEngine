@@ -15,6 +15,7 @@ These documents consolidate the engineering decisions and recorded testing from 
 | [Testing and performance](TESTING.md) | Which evidence belongs to the original app, and which checks ship with this package? |
 | [HRV experiments](HRV-EXPERIMENTS.md) | Why SDNN remains the production input; how the research-only RMSSD variants worked. |
 | [Limitations and open work](LIMITATIONS.md) | What remains unresolved before broader claims or new use cases? |
+| [Prospective validation plan](PROSPECTIVE-VALIDATION.md) | Which fixed controls and acceptance gates must a future calibration candidate satisfy? |
 | [Figure provenance](FIGURES.md) | Which values generated each graph, and how can I reproduce it? |
 | [Sources and attribution](SOURCES.md) | Research sources, dataset licenses and local evidence lineage. |
 

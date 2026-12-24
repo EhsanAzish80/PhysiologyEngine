@@ -37,3 +37,5 @@ Public cohorts are not an ADHD diagnostic validation group. No sensitivity, spec
 - Existing managed source comments include historical descriptions; current code and public SDNN contract take precedence.
 
 A future change should ship with a versioned decision contract, replayable controls, explicit migration/repair behavior, preserved failures and a reproducible prospective gate.
+
+The [prospective validation plan](PROSPECTIVE-VALIDATION.md) fixes the production reference, coverage and awake-preservation controls, <10% rolling sleep target and protected mechanism gates for a future authorized candidate. It is an unexecuted engineering protocol, not a change to production decisions or evidence that calibration has passed.
