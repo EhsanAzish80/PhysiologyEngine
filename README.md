@@ -8,6 +8,40 @@ This is a general-wellness algorithm, not a diagnostic or treatment system. The 
 
 **Known calibration failure:** rolling public BIDSleep replay publishes Mild or higher during **23.2% of asleep ticks**, above the original **<10%** target. Night floor 6 is only a partial improvement. See the [reproduced control](Documentation/CONTROL-REPRODUCTION.md) and [sleep investigation](Documentation/SLEEP-INVESTIGATION.md); no candidate fix has been promoted.
 
+## Showcase
+
+### From synthetic readings to explainable history
+
+The included [runnable example](Examples/CommandLine/Example.swift) generates fictitious history, learns baselines, then processes a sustained HR rise. Your app supplies the observations and context; the package owns the stateful evaluation and checkpointing.
+
+```mermaid
+flowchart LR
+    A["Synthetic history<br/>HR + raw SDNN"] --> B["Learn personal<br/>segment baselines"]
+    B --> C["Process synthetic HR rise<br/>30-second catch-up ticks"]
+    C --> D["Published assessments<br/>with original timestamps"]
+    C --> E["Decision traces<br/>baseline, evidence, context"]
+    C --> F["Durable checkpoint<br/>cancel and resume"]
+```
+
+**Synthetic workflow illustration, not a measured participant timeline.** Run `swift run PhysiologyExample` to inspect actual example output. Stored snapshot counts are not state-minutes. See the [integration guide](Documentation/INTEGRATION.md) for input availability, sleep and coverage rules.
+
+### Public replay: improvement with an unresolved target
+
+![Historical public BIDSleep rolling comparison of asleep Mild-or-higher share; selected Night floor 6 remains above the 10 percent target](Documentation/figures/night-candidates.svg)
+
+**Historical public aggregate, not private app data.** The selected Night floor 6 reduced rolling asleep ≥Mild from **32.1981% to 23.1977%** across 206 scored nights from 47 BIDSleep subjects. The original **<10% target remains failed**. Other plotted variants were not selected or were rejected; none is a runtime option. The v0.1.1 production-arm reproduction retained the 23.1977% result. See [denominators and results](Documentation/PUBLIC-REPLAY.md), [figure provenance](Documentation/FIGURES.md), [dataset attribution](Documentation/SOURCES.md) and the [residual investigation](Documentation/SLEEP-INVESTIGATION.md).
+
+### Engineering evidence
+
+| Check | Recorded evidence | What it establishes |
+|---|---|---|
+| Fixed production control | **495/495 trace files byte-identical; 494,398 ticks** | v0.1.1 core parity with the retained prepared public-input replay; not a new raw-data preparation or clinical validation. |
+| Package regressions | **23 tests in Debug and Release across five time zones** | Synthetic extraction, boundaries, persistence, missing evidence and integrator regression coverage. |
+| Mid-run cancellation | Cancel at tick 37 after two 17-tick chunks save; reopen at the 34-tick cursor and resume | Partial-chunk rollback and durable resumption matching uninterrupted execution. |
+| Release CI | Five time-zone test jobs and four unsigned Apple-platform builds passed | Tested build/runtime configurations; not physical-device qualification. |
+
+Read the [control reproduction report](Documentation/CONTROL-REPRODUCTION.md), [release notes](RELEASE_NOTES.md) and [v0.1.2 CI results](https://github.com/EhsanAzish80/PhysiologyEngine/actions/runs/51558595807). Source comments/log metadata changed in 0.1.2; decision formulas and checkpoint identifiers did not. Broader clinical/device validation, performance work and data-control APIs remain open in the [roadmap](Documentation/INTEGRATOR-ROADMAP.md).
+
 ## Requirements
 
 - Swift 6.2 or newer; Apple platforms only.
