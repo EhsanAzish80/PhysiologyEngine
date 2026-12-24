@@ -8,6 +8,8 @@
 
 Private recordings, traces, graphs and outcomes are not redistributed, even under anonymous participant labels. Original real-device tests are not implied by simulator or library builds.
 
+A separate [control reproduction](CONTROL-REPRODUCTION.md) on 24 December 2026 reused the app's public harness and retained prepared inputs: all 495 production-arm traces /494,398 ticks reproduced v0.1.1 byte-for-byte, with identical scorer summaries. It did not repeat raw-data preparation, historical fix11 arms or causal public-session baseline learning. The residual sleep calibration target still fails.
+
 ## Reproduce the package checks
 
 ```sh
